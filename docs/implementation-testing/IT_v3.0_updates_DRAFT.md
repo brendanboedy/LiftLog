@@ -1,7 +1,7 @@
 # IT v3.0 updates (draft for the team)
 
 Changes to make to LiftLog_IT_v2.1.docx to produce v3.0 (Increment 3, due Fri Dec 4, 2026).
-Source: main after PR #35, plus PR #37 (AI workout suggestions; open when this was written, so update the PR table and results once it is merged). The requirement IDs FR-37, FR-38 and FR-39 are defined in RD_v0.6_updates_DRAFT.md.
+Source: main after PR #37 (commit 3a08fcb, AI workout suggestions). The requirement IDs FR-37, FR-38 and FR-39 are defined in RD_v0.6_updates_DRAFT.md.
 
 Text in [BRACKETS] is a note for us, or something only a team member can fill in. Everything else is written to paste into the document.
 
@@ -79,10 +79,10 @@ Replace the yellow row with:
 |---|---|---|
 | December 2, 2026 | main after PR #33 (start of Increment 3 work) | 191 passed in 38.83s, run on macOS, Python 3.14.6. |
 | December 2, 2026 | main after PR #34 | 233 passed in 47.37s, run on macOS, Python 3.14.6. |
-| December 2, 2026 | main plus PR #37 (AI workout suggestions) | 277 passed in 60.23s, run on macOS, Python 3.14.6. |
+| December 2, 2026 | main after PR #37 (commit 3a08fcb) | 277 passed in 60.07s, run on macOS, Python 3.14.6. |
 | December 2, 2026 | PR #34, #35, #36 and #37 on GitHub Actions | Both jobs (Python 3.11 and Python 3.13) passed for each run. |
 
-[Run pytest once more on the final main after PR #37 is merged and replace the 277 row if the number changed.]
+[If anything else is merged before submission, run pytest again and add a row.]
 
 ### 3.5 Manual testing in the browser: add five rows
 
@@ -128,7 +128,7 @@ All other rows: no change. In the last row of the table ("NFR-6, NFR-9, NFR-14, 
 | #35 | Corrects a requirement label in comments (FR-33 to FR-37) (by Jorge Fraile) | Opened and merged by Jorge on December 2; no review recorded on GitHub. Tests passed. |
 
 | #36 | Draft updates for the RD, IT and progress report (by Jorge Fraile) | Draft pull request for the team to read and comment on; not meant to be merged. |
-| #37 | AI workout suggestions with a free local model (by Jorge Fraile) | [Opened December 2. Fill in who reviewed it and who merged it once that is true. Tests passed on Python 3.11 and 3.13.] |
+| #37 | AI workout suggestions with a free local model (by Jorge Fraile) | Opened and merged by Jorge on December 2; no review recorded on GitHub. Tests passed on Python 3.11 and 3.13 before merging. |
 
 [Team: if anyone read #34 before it was merged, add it here. As written, it has no independent review, and a grader will see that on the PR page.]
 
@@ -151,6 +151,6 @@ All other rows: no change. In the last row of the table ("NFR-6, NFR-9, NFR-14, 
 1. Fill the "tester, date" cells in 3.5. The delete account flow has not been tried by hand at all.
 2. Check the new pieces at 375 px wide (NFR-7) and re-measure NFR-13.
 3. Re-run pytest on the final main and update the numbers in 2 (pytest row) and 3.4 if they changed (currently 277 in 17 files).
-4. Decide how the demo runs the AI suggestion (Ollama must be running where the demo runs) and which model to name in Section 2. Merge PR #37, then update 3.4 and 5.1.
+4. Decide how the demo runs the AI suggestion (Ollama must be running where the demo runs) and which model to name in Section 2. 
 5. Add the Increment 3 video link in 5.4.
 6. Add any reviews or walkthroughs that happened outside GitHub. Without them, 5.1 shows #34 and #35 as merged by their author with no review.

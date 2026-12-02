@@ -1,7 +1,7 @@
 # RD v0.6 updates (draft for the team)
 
 Changes to make to LiftLog_RD_v0.5.docx to produce v0.6 (Increment 3, due Fri Dec 4, 2026).
-Source: the code on main after PR #35, plus PR #37 (AI workout suggestions, open when this was written). Automated tests: 277 passing with PR #37 (191 at Increment 2, 233 before PR #37). CI passes on Python 3.11 and 3.13.
+Source: the code on main after PR #37 (commit 3a08fcb, AI workout suggestions). Automated tests: 277 passing (191 at Increment 2, 233 before PR #37). CI passes on Python 3.11 and 3.13.
 
 Wording below is written to paste into the document. Text in [BRACKETS] is a note for us or a team decision, not document text.
 

@@ -1,7 +1,7 @@
 # Progress Report, Increment 3, Group 9 (draft)
 
 Paste each section into "Progress Report Template.docx" (docs/templates). Keep the template's font, size, margins and spacing, and remove all italic instruction text.
-Text in [BRACKETS] is a note for us or something only a team member can fill in. Facts below come from the repository on December 2, 2026 (main after PR #35, plus PR #37 for the AI suggestion, which was open when this was written).
+Text in [BRACKETS] is a note for us or something only a team member can fill in. Facts below come from the repository on December 2, 2026 (main after PR #37).
 
 ---
 
