@@ -7,7 +7,9 @@ session at a time. Completed sessions can be viewed and deleted, not changed.
 Sessions are private: every page needs a login (NFR-3) and someone else's
 session answers "404 Not Found". Pages that change data only accept POST.
 """
-from flask import abort, flash, redirect, render_template, request, url_for
+from datetime import date
+
+from flask import Response, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.orm import selectinload
 
@@ -15,6 +17,7 @@ from app.extensions import db
 from app.models import Exercise, SetEntry, WorkoutSession, WorkoutSessionExercise, WorkoutTemplate
 from app.progress.records import record_sets
 from app.workout_sessions import bp
+from app.workout_sessions.export import history_csv
 from app.workout_sessions.forms import FinishForm, SessionExerciseForm, SetForm
 from app.workout_sessions.suggestions import suggestions_for
 
@@ -167,6 +170,22 @@ def history():
         "workout_sessions/history.html",
         workouts=workouts,
         active=WorkoutSession.active_for(current_user),
+    )
+
+
+@bp.route("/export.csv")
+@login_required
+def export_csv():
+    """FR-40: download every set from the user's completed workouts as a CSV file.
+
+    "attachment" makes the browser save the file instead of showing it, and the
+    file name has today's date so repeated downloads don't overwrite each other.
+    """
+    filename = f"liftlog-workouts-{date.today().isoformat()}.csv"
+    return Response(
+        history_csv(current_user),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
