@@ -1,7 +1,7 @@
 # Progress Report, Increment 3, Group 9 (draft)
 
 Paste each section into "Progress Report Template.docx" (docs/templates). Keep the template's font, size, margins and spacing, and remove all italic instruction text.
-Text in [BRACKETS] is a note for us or something only a team member can fill in. Facts below come from the repository on December 2, 2026 (main after PR #37).
+Text in [BRACKETS] is a note for us or something only a team member can fill in. Facts below come from the repository on December 2, 2026 (main after PR #39).
 
 ---
 
@@ -32,15 +32,16 @@ LiftLog is a free web application for people who lift weights. Users create an a
 3. **Suggested next set (FR-37, UC-30).** While logging a workout, each exercise the user has done before shows a suggested weight and reps with a one-line reason, for example "Suggested: 137.5 lb × 8 reps. Every set at 135 lb reached 12 reps." It uses double progression from the user's own last workout, with the jump size set by the exercise type and the user's experience level, and the default rep range set by the user's goal. 21 automated tests.
 4. **Personal records (FR-38).** A PR badge appears next to a set that beats the user's heaviest weight or best estimated one-rep max, in the active workout and in finished workouts (a finished workout keeps the records it had on its date). The progress page shows a Personal records card. 13 automated tests.
 5. **Rest timer (FR-39).** A bar on the workout page starts after each logged set, counts up, and signals when a chosen target (1:00 to 3:00) is reached. It can be skipped and survives a page reload. It is browser JavaScript, so it was checked by hand, not by pytest.
-6. **Automated tests on every pull request (NFR-16).** A GitHub Actions workflow runs the full test suite on Python 3.11 and 3.13 for every pull request and push to main. Both jobs passed on PR #34, #35, #36 and #37.
+6. **Download workout history (FR-40, UC-31).** A button on the history page downloads every set from the user's finished workouts as a CSV file that opens in Excel or Google Sheets, one row per set, oldest first. Only the user's own workouts are included, and typed text that a spreadsheet would run as a formula is written as plain text. 17 automated tests.
+7. **Automated tests on every pull request (NFR-16).** A GitHub Actions workflow runs the full test suite on Python 3.11 and 3.13 for every pull request and push to main. Both jobs passed on PR #34, #35, #36 and #37.
 
 ### Where the project stands
 
-- **Tests:** 277 automated tests in 17 files, all passing (191 at the end of Increment 2).
-- **Requirements:** RD v0.6 has 39 functional requirements, and all 39 are built and tested or checked.
-- **Use cases:** all 30 are built.
+- **Tests:** 294 automated tests in 18 files, all passing (191 at the end of Increment 2).
+- **Requirements:** RD v0.6 has 40 functional requirements, and all 40 are built and tested or checked.
+- **Use cases:** all 31 are built.
 - **Compared with the proposal:** everything in the proposal is working: accounts, exercise library, routines, ready-made and public routines, workout logging, history, progress charts, and the AI workout suggestion. One change from the proposal: it uses a free local model instead of a paid Claude or OpenAI API.
-- **Pull requests this increment:** #34 (account deletion, next-set suggestion, personal records, rest timer, CI), #35 (a requirement label fix) and #37 (AI workout suggestion).
+- **Pull requests this increment:** #34 (account deletion, next-set suggestion, personal records, rest timer, CI), #35 (a requirement label fix), #37 (AI workout suggestion) and #39 (CSV download, closes issue #38).
 
 ---
 
@@ -57,27 +58,30 @@ LiftLog is a free web application for people who lift weights. Users create an a
 ### Changes to the plan and scope
 
 - **AI workout suggestion uses a free local model, not a paid API.** The proposal named the Claude or OpenAI API. We chose a free open model run locally with Ollama so that no API key is needed, nothing costs money (NFR-17) and no profile detail leaves the user's computer (NFR-6). The trade-off: whoever uses the feature (or hosts the demo) must have Ollama installed with the model downloaded, and a small model gives valid but modest workouts. [Team: confirm this is how we want to describe the decision.]
-- Three new requirements (FR-37, FR-38, FR-39) and one new use case (UC-30) were added to the RD.
+- Four new requirements (FR-37, FR-38, FR-39, FR-40) and two new use cases (UC-30, UC-31) were added to the RD.
 
 ### Things that went wrong
 
 - **A requirement was mislabelled.** The next-set suggestion was first labelled FR-33 in the code, but FR-33 in the RD is the AI generator. We found this while updating the RD, gave the feature its own ID (FR-37) and fixed the labels in PR #35.
 - **A CI warning.** The first run of the new test workflow warned that two GitHub actions used a deprecated Node.js version. We updated both before merging.
-- **No independent code review.** PR #34 and PR #35 were merged by the person who opened them, with no review recorded on GitHub. [Team: add any review that happened elsewhere, or say that this is a known gap.]
+- **No independent code review.** PR #34, #35, #37 and #39 were merged by the person who opened them, with no review recorded on GitHub. [Team: add any review that happened elsewhere, or say that this is a known gap.]
 - **Not yet checked:** the new rest timer, PR badge, suggestion box and the Suggest a workout page at 375 px wide; the AI failure message with Ollama stopped, by hand (the tests cover it); query counts re-measured with 200 past workouts; account deletion tried by hand in a browser (it is covered by automated tests only).
 
 ---
 
 ## Team Member Contribution for this increment
 
-[Only Jorge's work is visible on GitHub for this increment. Everyone else: write your own lines. Do not leave a deliverable blank if you worked on it.]
+[Only Jorge's and Olivia's work is visible on GitHub for this increment. Everyone else: write your own lines. Do not leave a deliverable blank if you worked on it.]
 
 ### Olivia Anderson
-- Progress report: [fill in]
-- Requirements and design document: [fill in]
-- Implementation and testing document: [fill in]
-- Source code: [fill in]
+- Progress report: added the CSV download to the accomplishments, status, challenges and stakeholder sections. [Add anything else you write or edit.]
+- Requirements and design document: v0.6 changes for FR-40 and the new use case UC-31 (Download Workout History). [Add anything else, e.g. turning the drafts into the final v0.6 .docx.]
+- Implementation and testing document: v3.0 changes for tests/test_export.py, the test result (294 passed), the manual check of the download, the CSV safety review and PR #39. [Add anything else.]
+- Source code (issue #38, PR #39):
+  - CSV download of workout history (FR-40): `app/workout_sessions/export.py` (builds the file and makes typed text safe for spreadsheets), the `export_csv` route in `app/workout_sessions/routes.py`, the download button on `app/templates/workout_sessions/history.html`, and `tests/test_export.py` (17 tests).
+  - Ran the full test suite on Windows before merging (294 passed).
 - Video or presentation: [fill in]
+- AI assistance: the FR-40 code, tests and these document changes were drafted with Claude (Anthropic); Olivia created the issue, applied and ran the tests, tried it, committed, opened and merged the PR. [Keep or reword for the team's disclosure.]
 
 ### Brendan Boedy
 - Progress report: [fill in]
@@ -138,9 +142,11 @@ Here is where LiftLog stands. The app now covers the full cycle of strength trai
 
 **A rest timer.** After you log a set, a timer starts counting. Pick a target between one and three minutes and it tells you when you are ready for the next set.
 
+**Your history, yours to keep.** One click on the history page downloads every set you have logged as a spreadsheet file, ready for Excel or Google Sheets.
+
 **Account deletion.** You can delete your account and all your data at any time, after confirming your password.
 
-We also added automatic testing, so every change is checked by a computer before it reaches the live app. Today 277 checks pass.
+We also added automatic testing, so every change is checked by a computer before it reaches the live app. Today 294 checks pass.
 
 Two honest notes. First, the workout builder uses a small model that has to be installed on the computer running the app. Small models give sensible but modest workouts, and building the app around a free model means a bit of setup. We chose that over a paid service on purpose, and a larger model is a one-line change if we want better results. Second, while writing up this release we caught a feature filed under the wrong name in our own plan. It was a labeling mistake with no effect on how the app works, and we fixed it right away. Small slips like that are normal in software, and the point is to find them early.
 
@@ -156,4 +162,4 @@ LiftLog team
 
 ## Link to video
 
-[Paste the Increment 3 YouTube link here. The Increment 2 video was https://youtu.be/2sHVNu1mmiI. The video should show the AI workout suggestion, account deletion, the suggested next set, personal records and the rest timer.]
+[Paste the Increment 3 YouTube link here. The Increment 2 video was https://youtu.be/2sHVNu1mmiI. The video should show the AI workout suggestion, account deletion, the suggested next set, personal records, the rest timer and the CSV download.]
