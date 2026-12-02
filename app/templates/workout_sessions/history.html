@@ -35,6 +35,10 @@
         </li>
       {% endfor %}
     </ul>
+    <p class="actions">
+      <a class="button button-secondary" href="{{ url_for('workout_sessions.export_csv') }}">Download my workouts (CSV)</a>
+      <span class="muted">One row per set. Opens in Excel or Google Sheets.</span>
+    </p>
   {% else %}
     <p class="muted">No completed workouts yet. Finished workouts show up here, newest first.</p>
   {% endif %}
