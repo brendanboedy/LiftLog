@@ -1,4 +1,4 @@
-"""Tests for the suggested next set on the workout page (FR-33)."""
+"""Tests for the suggested next set on the workout page (FR-37)."""
 from types import SimpleNamespace
 
 import pytest
