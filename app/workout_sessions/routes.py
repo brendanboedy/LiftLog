@@ -13,8 +13,10 @@ from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Exercise, SetEntry, WorkoutSession, WorkoutSessionExercise, WorkoutTemplate
+from app.progress.records import record_sets
 from app.workout_sessions import bp
 from app.workout_sessions.forms import FinishForm, SessionExerciseForm, SetForm
+from app.workout_sessions.suggestions import suggestions_for
 
 EMPTY_SESSION_NAME = "Quick workout"
 
@@ -125,6 +127,8 @@ def render_workout(workout, set_forms=None, exercise_form=None, status=200):
         workout=workout,
         set_forms=forms,
         previous_sets=previous_sets,
+        suggestions=suggestions_for(current_user, workout.items),
+        records=record_sets(current_user, workout),
         exercise_form=exercise_form or make_exercise_form(),
     ), status
 
@@ -199,7 +203,8 @@ def detail(session_id):
     """In progress: the workout page (FR-24). Completed: what was done (FR-30)."""
     workout = own_session_or_404(session_id)
     if workout.completed:
-        return render_template("workout_sessions/detail.html", workout=workout)
+        return render_template("workout_sessions/detail.html", workout=workout,
+                               records=record_sets(current_user, workout))
     return render_workout(workout)
 
 

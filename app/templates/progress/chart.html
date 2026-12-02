@@ -33,6 +33,16 @@
         Weights are in lb. Volume is weight &times; reps, added up for the day.
       </p>
 
+      {% if records %}
+        <div class="card">
+          <h3>Personal records</h3>
+          <dl class="details">
+            <dt>Heaviest weight</dt><dd>{{ "%g"|format(records.weight) }} lb <span class="muted">on {{ records.weight_date.isoformat() }}</span></dd>
+            <dt>Best estimated 1RM</dt><dd>{{ "%.1f"|format(records.one_rm) }} lb <span class="muted">on {{ records.one_rm_date.isoformat() }}</span></dd>
+          </dl>
+        </div>
+      {% endif %}
+
       <div class="card">
         <h3>Heaviest weight</h3>
         <div class="chart-box"><canvas id="weight-chart" role="img" aria-label="Heaviest weight lifted in {{ chosen.name }} for each workout"></canvas></div>

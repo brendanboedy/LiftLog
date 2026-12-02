@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_form_field.html" import field %}
+
+{% block title %}Delete account · LiftLog{% endblock %}
+
+{% block content %}
+  <h1>Delete your account?</h1>
+  <form method="post" novalidate class="card">
+    {{ form.hidden_tag() }}
+    <p>
+      This permanently deletes your account, your workouts and logged sets, your
+      routines and your custom exercises. It cannot be undone.
+    </p>
+    {{ field(form.password, autocomplete="current-password") }}
+    <div class="actions">
+      {{ form.submit(class="button button-danger") }}
+      <a href="{{ url_for('profile.edit') }}">Keep my account</a>
+    </div>
+  </form>
+{% endblock %}

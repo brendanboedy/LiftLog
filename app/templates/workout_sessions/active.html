@@ -43,6 +43,11 @@
         {% set previous = previous_sets[item.exercise_id] %}
         <p class="muted">Last time: {{ previous.weight_text }} lb × {{ previous.reps }} reps</p>
       {% endif %}
+      {% set suggestion = suggestions.get(item.id) %}
+      {% if suggestion %}
+        <p class="suggestion"><strong>Suggested: {{ "%g"|format(suggestion.weight) }} lb × {{ suggestion.reps }} reps</strong>
+          <span class="muted">{{ suggestion.reason }}</span></p>
+      {% endif %}
       {% if item.sets %}
         <table class="sets">
           <thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th></th></tr></thead>
@@ -50,7 +55,7 @@
             {% for entry in item.sets %}
               <tr>
                 <td class="set-no">{{ entry.set_number }}</td>
-                <td class="num">{{ entry.weight_text }}</td>
+                <td class="num">{{ entry.weight_text }}{% if entry.id in records %} <span class="badge badge-pr" title="{{ 'Heaviest weight yet' if records[entry.id] == 'weight' else 'Best estimated one-rep max yet' }}">PR</span>{% endif %}</td>
                 <td class="num">{{ entry.reps }}</td>
                 <td class="set-actions">
                   <details class="set-options"><summary aria-label="Edit or delete set {{ entry.set_number }}">Options</summary>
@@ -93,6 +98,18 @@
   </form>
 
   </details>
+  <div id="rest-timer" class="rest-timer" hidden data-workout="{{ workout.id }}" data-sets="{{ workout.set_count }}">
+    <span class="rest-status" aria-live="polite">Resting</span>
+    <span class="rest-clock" role="timer" aria-live="off">0:00</span>
+    <label class="rest-target">Target
+      <select aria-label="Rest target">
+        <option value="60">1:00</option><option value="90">1:30</option>
+        <option value="120">2:00</option><option value="180">3:00</option>
+      </select>
+    </label>
+    <button type="button" class="small-button">Skip</button>
+  </div>
+  <script src="{{ url_for('static', filename='js/rest-timer.js') }}"></script>
   <div class="actions finish-bar">
     <a class="button" href="{{ url_for('workout_sessions.finish', session_id=workout.id) }}">Finish workout</a>
     <a href="{{ url_for('workout_sessions.delete', session_id=workout.id) }}">Cancel workout</a>

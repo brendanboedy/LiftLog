@@ -1,10 +1,11 @@
 """Profile pages. Both only ever touch the logged-in user's own account (NFR-2, NFR-3)."""
 from flask import flash, redirect, render_template, url_for
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, logout_user
 
 from app.extensions import db
+from app.models import Exercise, User
 from app.profile import bp
-from app.profile.forms import ChangePasswordForm, ProfileForm
+from app.profile.forms import ChangePasswordForm, DeleteAccountForm, ProfileForm
 
 
 @bp.route("/", methods=["GET", "POST"])
@@ -38,3 +39,32 @@ def change_password():
             flash("Your password was changed.", "success")
             return redirect(url_for("profile.edit"))
     return render_template("profile/password.html", form=form)
+
+
+@bp.route("/delete", methods=["GET", "POST"])
+@login_required
+def delete_account():
+    """FR-6: permanently delete the account and everything it owns.
+
+    The password must be entered again. Workouts and routines go with the user
+    through the model cascades; custom exercises are removed here by hand so
+    they are gone even on a database that doesn't enforce foreign keys (SQLite).
+    """
+    form = DeleteAccountForm()
+    if form.validate_on_submit():
+        if not current_user.check_password(form.password.data):
+            form.password.errors.append("That password is incorrect.")
+        else:
+            user = db.session.get(User, current_user.id)
+            logout_user()
+            for workout in list(user.workout_sessions):
+                db.session.delete(workout)
+            for template in list(user.workout_templates):
+                db.session.delete(template)
+            db.session.flush()
+            db.session.execute(db.delete(Exercise).where(Exercise.created_by == user.id))
+            db.session.delete(user)
+            db.session.commit()
+            flash("Your account and all of its data were deleted.", "info")
+            return redirect(url_for("main.index"))
+    return render_template("profile/delete.html", form=form)
