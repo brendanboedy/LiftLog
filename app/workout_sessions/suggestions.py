@@ -1,4 +1,4 @@
-"""Suggest what to lift next for each exercise in a workout (FR-33).
+"""Suggest what to lift next for each exercise in a workout (FR-37).
 
 The rule is "double progression": work inside the rep range, and once every
 set at your heaviest weight reaches the top of the range, add weight and start
