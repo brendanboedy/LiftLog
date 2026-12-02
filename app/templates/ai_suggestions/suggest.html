@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Suggest a workout · LiftLog{% endblock %}
+
+{% block content %}
+  <h1>Suggest a workout</h1>
+  <p class="muted">A language model running on this computer builds a workout from your profile. It costs nothing and only uses the exercises in the library.</p>
+
+  {% if rows %}
+    <section class="card">
+      <h2>Your suggested workout</h2>
+      <ol class="exercise-list">
+        {% for row in rows %}
+          <li class="exercise-item">
+            <span>{{ row.exercise.name }}</span>
+            <span class="muted meta">
+              <span>{{ row.target_sets }} × {{ row.rep_min if row.rep_min == row.rep_max else row.rep_min ~ "-" ~ row.rep_max }} reps</span>
+              <span>{{ row.exercise.muscle_group }}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ol>
+      <div class="actions">
+        <form method="post" action="{{ url_for('ai_suggestions.save') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="{{ plan_json }}">
+          <button type="submit" class="button">Save as routine</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ "Get a different suggestion" if rows else "Details that will be sent" }}</h2>
+    {% if missing %}
+      <p>To get a suggestion, set your {{ missing|join(" and ")|lower }} on your <a href="{{ url_for('profile.edit') }}">profile</a> first.</p>
+    {% else %}
+      <p>Only these profile details are sent to the model. Your username, password and workout history never are.</p>
+      <dl class="details">
+        {% for label, value in details %}
+          <dt>{{ label }}</dt><dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      <form method="post" id="suggest-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="button" id="suggest-button">{{ "Try again" if rows else "Suggest a workout" }}</button>
+        <span id="suggest-status" class="muted" role="status" hidden>Working on it. This can take up to 30 seconds.</span>
+      </form>
+      <script src="{{ url_for('static', filename='js/suggest.js') }}"></script>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -64,6 +64,22 @@ on Mac/Linux use `python3 --version`).
    ```
    Success: every test passes.
 
+### AI workout suggestions (optional, free)
+
+"Suggest a workout" (on the Routines page) uses a free language model that runs on your own computer with
+[Ollama](https://ollama.com). There is no API key and no cost. Without it the rest of LiftLog works as normal
+and the suggestion page says it couldn't make a suggestion.
+
+1. Install Ollama and start it (the Ollama app, or `ollama serve`).
+2. Download the model, once:
+   ```
+   ollama pull llama3.2
+   ```
+3. Open **Routines > Suggest a workout**. Your profile needs a goal and an experience level.
+
+To use a different model or another computer running Ollama, set `AI_MODEL` or `AI_BASE_URL` in `.env`
+(see `.env.example`). The tests never call the model.
+
 ### Database
 
 By default the app uses a SQLite file (`instance/liftlog.db`), so nothing else needs installing.
@@ -94,6 +110,7 @@ app/
   exercises/       exercise library: browse, search, custom exercises, seed data
   workout_templates/  workout templates: create, add/reorder exercises, edit, delete
   workout_sessions/   workouts: start from a template, log sets, finish, history, suggested next set, rest timer
+  ai_suggestions/  "Suggest a workout": asks the local model for a workout and saves it as a routine
   progress/        progress chart for each exercise (heaviest weight and volume) and personal records
   templates/       HTML pages (base.html is the shared layout)
   static/          CSS, JavaScript and images

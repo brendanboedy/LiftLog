@@ -19,6 +19,13 @@ class Config:
     # Turn off a Flask-SQLAlchemy feature we don't use (saves memory).
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    # The free language model behind "Suggest a workout" (FR-33). It runs on the
+    # same computer with Ollama, so no API key is needed. AI_TIMEOUT is how many
+    # seconds we wait for an answer before giving up (NFR-14).
+    AI_BASE_URL = os.environ.get("AI_BASE_URL") or "http://localhost:11434"
+    AI_MODEL = os.environ.get("AI_MODEL") or "llama3.2"
+    AI_TIMEOUT = 30
+
 
 class TestConfig(Config):
     """Settings used by the automated tests."""
