@@ -58,6 +58,9 @@ def create_app(config_class=Config):
     from app.progress import bp as progress_bp
     app.register_blueprint(progress_bp)
 
+    from app.ai_suggestions import bp as ai_suggestions_bp
+    app.register_blueprint(ai_suggestions_bp)
+
     # Adds the `flask --app run seed-exercises` command (loads predefined exercises).
     from app.exercises.seed import seed_exercises_command
     app.cli.add_command(seed_exercises_command)
