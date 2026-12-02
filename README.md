@@ -90,11 +90,11 @@ app/
   models.py        database tables (User, Exercise, workout templates, sessions and sets)
   main/            general pages (home, dashboard, /health)
   auth/            register, log in, log out
-  profile/         profile details and changing your password
+  profile/         profile details, changing your password, deleting your account
   exercises/       exercise library: browse, search, custom exercises, seed data
   workout_templates/  workout templates: create, add/reorder exercises, edit, delete
-  workout_sessions/   workouts: start from a template, log sets, finish, history
-  progress/        progress chart for each exercise (heaviest weight and volume)
+  workout_sessions/   workouts: start from a template, log sets, finish, history, suggested next set, rest timer
+  progress/        progress chart for each exercise (heaviest weight and volume) and personal records
   templates/       HTML pages (base.html is the shared layout)
   static/          CSS, JavaScript and images
 migrations/        database table changes (made by Flask-Migrate)

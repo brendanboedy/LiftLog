@@ -440,3 +440,37 @@ summary:hover { color: var(--text); }
   .routine-row .button { width: 100%; }
   .routine-row form { flex: 1 1 100%; }
 }
+
+/* ---- Suggested next set on the workout page (FR-33) ---- */
+.suggestion {
+  margin: 6px 0 10px;
+  padding: 8px 12px;
+  background: var(--accent-tint);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+.suggestion .muted { display: block; font-size: 0.9rem; }
+
+/* ---- Personal record badge next to a set's weight ---- */
+.badge-pr { color: var(--on-accent); background: var(--accent); margin-left: 6px; }
+
+/* ---- Rest timer, pinned to the bottom of the workout page ---- */
+.rest-timer {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.rest-timer[hidden] { display: none; }
+.rest-clock { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rest-target { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.9rem; color: var(--text-muted); }
+.rest-ready { border-color: var(--accent); background: var(--accent-tint); }
+.rest-ready .rest-status { color: var(--accent); font-weight: 600; }

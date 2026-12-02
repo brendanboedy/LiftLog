@@ -55,3 +55,9 @@ class ChangePasswordForm(FlaskForm):
         validators=[DataRequired(), EqualTo("new_password", message="Passwords do not match.")],
     )
     submit = SubmitField("Change password")
+
+
+class DeleteAccountForm(FlaskForm):
+    """FR-6: deleting an account needs the password again, so a stolen session can't do it."""
+    password = PasswordField("Your password", validators=[DataRequired()])
+    submit = SubmitField("Delete my account")
