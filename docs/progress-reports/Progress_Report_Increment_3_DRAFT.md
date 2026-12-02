@@ -9,11 +9,11 @@ Text in [BRACKETS] is a note for us or something only a team member can fill in.
 
 | Name | FSU ID | GitHub ID |
 |---|---|---|
-| Olivia Anderson | [fill in] | olivialanderson |
-| Brendan Boedy | [fill in] | brendanboedy |
-| Gabriel Valladares-Ruiz | [fill in] | [fill in] |
+| Olivia Anderson | ola23 | olivialanderson |
+| Brendan Boedy | BSB23A | brendanboedy |
+| Gabriel Valladares-Ruiz | gav22a | GabeValla |
 | Jorge Fraile | [fill in] | Jfraile05 |
-| William Brandon | [fill in] | [fill in] |
+| William Brandon | wmb22e | TheFunnyPastry |
 
 ---
 
