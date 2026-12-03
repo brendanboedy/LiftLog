@@ -1,9 +1,13 @@
 """Tests for deleting an account (FR-6, NFR-2, NFR-3)."""
+import warnings
+
 import pytest
+from sqlalchemy.exc import SAWarning
 
 from app.exercises.seed import seed_exercises
 from app.extensions import db
-from app.models import (Exercise, SetEntry, User, WorkoutSession, WorkoutTemplate)
+from app.models import (Exercise, SetEntry, User, WorkoutSession, WorkoutSessionExercise,
+                        WorkoutTemplate, WorkoutTemplateExercise)
 from tests.test_workout_sessions import (exercise_id, finish, latest_session, log_set,
                                          make_template, sign_up, start)
 
@@ -99,3 +103,25 @@ def test_delete_leaves_other_users_and_shared_data_alone(client):
     assert "Olivia Push" in names and "Brendan Push" not in names
     assert count(Exercise) == predefined_exercises
     assert exercise_id("Barbell Bench Press")
+
+
+def test_delete_deletes_each_row_once(client):
+    """Every row is deleted exactly once: SQLAlchemy warns when it tries to delete a row that is already gone."""
+    sign_up(client)
+    template = make_template(client)
+    start(client, template)
+    workout = latest_session()
+    log_set(client, workout, workout.items[0])
+    finish(client, workout)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", SAWarning)  # turn any SQLAlchemy warning into a failure
+        delete_account(client)
+
+    assert User.find_by_username("olivia") is None
+    assert count(WorkoutSessionExercise) == 0
+    assert count(WorkoutTemplateExercise) == db.session.execute(
+        db.select(db.func.count(WorkoutTemplateExercise.id))
+        .join(WorkoutTemplate)
+        .where(WorkoutTemplate.user_id.is_(None))
+    ).scalar()  # only the predefined routines' exercises are left

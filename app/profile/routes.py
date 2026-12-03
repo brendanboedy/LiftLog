@@ -46,9 +46,11 @@ def change_password():
 def delete_account():
     """FR-6: permanently delete the account and everything it owns.
 
-    The password must be entered again. Workouts and routines go with the user
-    through the model cascades; custom exercises are removed here by hand so
-    they are gone even on a database that doesn't enforce foreign keys (SQLite).
+    The password must be entered again. Deleting the user also deletes their
+    workouts (with their exercises and sets) and routines (with their exercises)
+    through the model cascades, so each row is deleted exactly once. Custom
+    exercises are removed here by hand so they are gone even on a database that
+    doesn't enforce foreign keys (SQLite).
     """
     form = DeleteAccountForm()
     if form.validate_on_submit():
@@ -56,14 +58,13 @@ def delete_account():
             form.password.errors.append("That password is incorrect.")
         else:
             user = db.session.get(User, current_user.id)
+            user_id = user.id
             logout_user()
-            for workout in list(user.workout_sessions):
-                db.session.delete(workout)
-            for template in list(user.workout_templates):
-                db.session.delete(template)
-            db.session.flush()
-            db.session.execute(db.delete(Exercise).where(Exercise.created_by == user.id))
             db.session.delete(user)
+            # Workouts and routines are deleted first, so nothing still uses
+            # the custom exercises when they are removed.
+            db.session.flush()
+            db.session.execute(db.delete(Exercise).where(Exercise.created_by == user_id))
             db.session.commit()
             flash("Your account and all of its data were deleted.", "info")
             return redirect(url_for("main.index"))
