@@ -278,8 +278,7 @@ def move_exercise(session_id, item_id):
         abort(400)
     if 0 <= other < len(items):  # moving the first one up (or last one down) does nothing
         items[position], items[other] = items[other], items[position]
-        for number, row in enumerate(items, start=1):
-            row.order_index = number
+        workout.renumber(items)
         db.session.commit()
     return back_to(workout)
 
