@@ -1,7 +1,7 @@
 # RD v0.6 updates (draft for the team)
 
 Changes to make to LiftLog_RD_v0.5.docx to produce v0.6 (Increment 3, due Fri Dec 4, 2026).
-Source: the code on main after PR #37 (commit 3a08fcb, AI workout suggestions). Automated tests: 277 passing (191 at Increment 2, 233 before PR #37). CI passes on Python 3.11 and 3.13.
+Source: the code on main after PR #37 (commit 3a08fcb, AI workout suggestions) and PR #39 (commit f4e377e, CSV download of workout history). Automated tests: 294 passing (191 at Increment 2, 233 before PR #37, 277 before PR #39). CI passes on Python 3.11 and 3.13.
 
 Wording below is written to paste into the document. Text in [BRACKETS] is a note for us or a team decision, not document text.
 
@@ -50,11 +50,12 @@ Add one sentence to the second paragraph after "...progress on each exercise ove
 
 [FR-37 is a rule-based feature and does not use the language model. It is separate from FR-33 to FR-35 in Section 2.6.]
 
-### 2.5 History and progress: add FR-38
+### 2.5 History and progress: add FR-38 and FR-40
 
 | ID | Requirement | Priority | Inc. |
 |---|---|---|---|
 | FR-38 | The system shall mark a set as a personal record when it has a heavier weight, or a higher estimated one-rep max, than every earlier set of the same exercise in the user's completed workouts. The estimated one-rep max is weight × (1 + reps / 30), or just the weight for a single rep. Records shall be marked next to the set in the active workout and in completed workouts, where a finished workout shows the records it had on its own date. The progress page shall show the user's current heaviest weight and best estimated one-rep max for the chosen exercise, with their dates. Decision: the first time a user does an exercise, and bodyweight sets (0 lb), are never marked. | Medium | 3 |
+| FR-40 | The system shall let a user download every set from their completed workouts as a CSV file, oldest first, with one row per set: date, workout name, exercise, muscle group, set number, weight (lb), reps, set notes, duration, energy rating and workout notes. Only the user's own completed workouts shall be included. Decision: text the user typed that a spreadsheet would treat as a formula (starting with =, +, - or @) is written with a leading apostrophe so it opens as plain text. | Low | 3 |
 
 ### 2.6 AI workout suggestions: change FR-33, FR-34, FR-35 (now built)
 
@@ -70,7 +71,7 @@ Add one sentence to the second paragraph after "...progress on each exercise ove
 
 ### Design rationale: add a paragraph
 
-"FR-33 limits suggestions to predefined library exercises so that a saved suggestion (FR-34) links to real exercise records and its progress can be tracked like any other workout. The model runs on the user's own computer, so no profile detail leaves it. FR-37 uses a fixed rule and the user's own last workout, so it needs no model at all. FR-38 compares each set only with the same user's earlier completed workouts, so no one else's data is used (NFR-2)."
+"FR-33 limits suggestions to predefined library exercises so that a saved suggestion (FR-34) links to real exercise records and its progress can be tracked like any other workout. The model runs on the user's own computer, so no profile detail leaves it. FR-37 uses a fixed rule and the user's own last workout, so it needs no model at all. FR-38 compares each set only with the same user's earlier completed workouts, so no one else's data is used (NFR-2). FR-40 gives users a copy of their own data in an open format; because the file is meant to be opened in a spreadsheet, text the user typed is written so it can never run as a formula there."
 
 ---
 
@@ -112,8 +113,9 @@ No text change. [Check the new rest timer bar and the suggestion box at 375 px w
 | ID | Use case | Actor | Requirements | Relationships |
 |---|---|---|---|---|
 | UC-30 | See Suggested Next Set | User | FR-37 | Extends UC-23 |
+| UC-31 | Download Workout History | User | FR-40 | Extends UC-26 |
 
-- Intro paragraph under Figure 1: change "(unchanged since Increment 1)" in the figure caption to "(updated in Increment 3 with UC-30)" and add UC-30 to the .drawio file (see Section 6).
+- Intro paragraph under Figure 1: change "(unchanged since Increment 1)" in the figure caption to "(updated in Increment 3 with UC-30 and UC-31)" and add UC-30 and UC-31 to the .drawio file (see Section 6).
 
 ### UC-5: Delete Account (replace the description)
 
@@ -163,6 +165,24 @@ No text change. [Check the new rest timer bar and the suggestion box at 375 px w
   - 2b. The previous workout was only bodyweight sets: the system suggests one more rep and no weight.
   - 3a. The exercise was added during the workout and has no plan: the rep range comes from the user's goal (Get stronger 3 to 6, Build muscle 8 to 12, Lose fat 10 to 15, Improve endurance 12 to 20, General fitness or no goal 8 to 12).
 - Postconditions: None (nothing is saved). The weight and reps boxes still start with the last numbers entered, as in UC-23.
+- Status: Built (Increment 3)
+
+### UC-31: Download Workout History (new)
+
+- Actor: User
+- Requirements: FR-40, NFR-2, NFR-3
+- Preconditions: The user is logged in and is on the Workout history page (extends UC-26) with at least one completed workout.
+- Main flow:
+  1. The user clicks "Download my workouts (CSV)".
+  2. The system collects every set from the user's completed workouts, oldest workout first, with exercises in workout order and sets in set order.
+  3. The system sends a file named liftlog-workouts-<today's date>.csv with a header row and one row per set.
+  4. The browser saves the file, which the user can open in Excel or Google Sheets.
+- Alternative flows:
+  - 1a. The user has no completed workouts: the button is not shown.
+  - 2a. A workout is still in progress: it is left out until it is finished.
+  - 2b. An exercise used in a workout has since been archived: its sets are still included (FR-13).
+  - 3a. A workout name or note starts with =, +, - or @: it is written with a leading apostrophe so a spreadsheet shows it as text and does not run it as a formula.
+- Postconditions: None (nothing is changed in the database).
 - Status: Built (Increment 3)
 
 ### UC-18: Get AI Workout Suggestion (replace the description)
