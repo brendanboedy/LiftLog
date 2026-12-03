@@ -14,6 +14,26 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+# Added to the numbers while they are being reassigned; far above any real position or set number.
+TEMPORARY_NUMBER_OFFSET = 100000
+
+
+def assign_numbers(rows, attribute):
+    """Number the rows 1, 2, 3... in the order given, storing the number in `attribute`.
+
+    The database refuses two exercises with the same position, or two sets with
+    the same set number (NFR-11). Reassigning numbers in place would break that
+    rule for a moment (swapping 1 and 2 first makes both 1), so every row is
+    first moved to a temporary number far out of the way, then to its final one.
+    """
+    rows = list(rows)
+    for number, row in enumerate(rows, start=1):
+        setattr(row, attribute, TEMPORARY_NUMBER_OFFSET + number)
+    db.session.flush()
+    for number, row in enumerate(rows, start=1):
+        setattr(row, attribute, number)
+
+
 class User(UserMixin, db.Model):
     """A LiftLog account (ER model: User).
 
@@ -222,10 +242,10 @@ class WorkoutTemplate(db.Model):
         """
         return self.is_predefined or self.is_owned_by(user)
 
-    def renumber(self):
-        """Number the exercises 1, 2, 3... with no gaps, in their current order."""
-        for position, item in enumerate(self.items, start=1):
-            item.order_index = position
+    def renumber(self, ordered_items=None):
+        """Number the exercises 1, 2, 3... with no gaps, in their current order
+        (or in the order of `ordered_items` when one is given)."""
+        assign_numbers(self.items if ordered_items is None else ordered_items, "order_index")
 
     def __repr__(self):
         return f"<WorkoutTemplate {self.name}>"
@@ -245,6 +265,8 @@ class WorkoutTemplateExercise(db.Model):
         db.CheckConstraint("target_sets >= 1", name="ck_wte_target_sets_positive"),
         db.CheckConstraint("rep_range_min >= 1", name="ck_wte_rep_range_min_positive"),
         db.CheckConstraint("rep_range_min <= rep_range_max", name="ck_wte_rep_range_order"),
+        # NFR-11: no two exercises share a position in the same template.
+        db.UniqueConstraint("template_id", "order_index", name="uq_wte_template_position"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -364,9 +386,10 @@ class WorkoutSession(db.Model):
         elapsed = utc_now() - as_utc(self.created_at)
         return max(1, int(elapsed.total_seconds() // 60))
 
-    def renumber(self):
-        for position, item in enumerate(self.items, start=1):
-            item.order_index = position
+    def renumber(self, ordered_items=None):
+        """Number the exercises 1, 2, 3... with no gaps, in their current order
+        (or in the order of `ordered_items` when one is given)."""
+        assign_numbers(self.items if ordered_items is None else ordered_items, "order_index")
 
     @staticmethod
     def active_for(user):
@@ -391,6 +414,10 @@ class WorkoutSessionExercise(db.Model):
     """
 
     __tablename__ = "workout_session_exercises"
+    __table_args__ = (
+        # NFR-11: no two exercises share a position in the same session.
+        db.UniqueConstraint("session_id", "order_index", name="uq_wse_session_position"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     session_id = db.Column(
@@ -432,8 +459,8 @@ class WorkoutSessionExercise(db.Model):
         return f"{self.target_sets} × {reps}"
 
     def renumber_sets(self):
-        for number, entry in enumerate(self.sets, start=1):
-            entry.set_number = number
+        """Number the sets 1, 2, 3... with no gaps, in their current order."""
+        assign_numbers(self.sets, "set_number")
 
     def __repr__(self):
         return f"<WorkoutSessionExercise {self.order_index}: {self.exercise_id}>"
@@ -447,6 +474,8 @@ class SetEntry(db.Model):
         db.CheckConstraint("set_number >= 1", name="ck_set_entries_set_number_positive"),
         db.CheckConstraint("weight >= 0", name="ck_set_entries_weight_not_negative"),
         db.CheckConstraint("reps >= 1", name="ck_set_entries_reps_positive"),
+        # NFR-11: set numbers are unique within one exercise of a session.
+        db.UniqueConstraint("session_exercise_id", "set_number", name="uq_set_entries_set_number"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
