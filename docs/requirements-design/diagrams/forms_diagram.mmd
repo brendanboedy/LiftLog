@@ -53,6 +53,21 @@ classDiagram
         +energy_rating
         +notes
     }
+    class ProfileForm {
+        +goal_type
+        +experience_level
+        +body_weight
+        +age
+        +gender
+    }
+    class ChangePasswordForm {
+        +current_password
+        +new_password
+        +confirm_password
+    }
+    class DeleteAccountForm {
+        +password
+    }
     FlaskForm <|-- RegistrationForm
     FlaskForm <|-- LoginForm
     FlaskForm <|-- ExerciseForm
@@ -62,3 +77,6 @@ classDiagram
     FlaskForm <|-- SetForm
     FlaskForm <|-- SessionExerciseForm
     FlaskForm <|-- FinishForm
+    FlaskForm <|-- ProfileForm
+    FlaskForm <|-- ChangePasswordForm
+    FlaskForm <|-- DeleteAccountForm
