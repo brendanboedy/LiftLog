@@ -23,6 +23,7 @@
   --text: #f4f6ed;
   --text-muted: #b0b8ac;
   --text-header-link: #c9d2d8;  /* "Log out" in the header */
+  --header-link: #fff;
 
   /* Lines */
   --line: #303a31;
@@ -49,6 +50,38 @@
 
   --radius-card: 18px;
   --radius-control: 9px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f5f7f2;
+  --bg-glow: #e9f1d9;
+  --surface: #fff;
+  --surface-raised: #edf1e8;
+  --input-bg: #fff;
+
+  --text: #1b2419;
+  --text-muted: #596456;
+  --text-header-link: #3b4638;
+  --header-link: #1b2419;
+
+  --line: #dce3d6;
+  --line-strong: #aeb9a7;
+
+  --accent: #547d17;
+  --accent-hover: #3f6410;
+  --accent-tint: #e7f0d7;
+  --on-accent: #fff;
+  --highlight-tint: #edf4df;
+
+  --danger: #b23a3a;
+  --danger-hover: #952e2e;
+  --danger-tint: #fce8e7;
+  --on-danger: #fff;
+
+  --success: #2e7d45;
+  --success-tint: #e8f4e9;
 }
 
 * { box-sizing: border-box; }
@@ -102,7 +135,7 @@ a:hover { color: var(--accent-hover); }
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
-.site-header a { color: #fff; text-decoration: none; }
+.site-header a { color: var(--header-link); text-decoration: none; }
 
 .logo {
   display: inline-flex;
@@ -145,7 +178,7 @@ a:hover { color: var(--accent-hover); }
   font: inherit;
   cursor: pointer;
 }
-.link-button:hover { color: #fff; }
+.link-button:hover { color: var(--header-link); }
 
 /* ---- Page ---- */
 .container {

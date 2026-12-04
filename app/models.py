@@ -57,6 +57,7 @@ class User(UserMixin, db.Model):
     body_weight = db.Column(db.Float)  # lb, like set weights
     age = db.Column(db.Integer)
     gender = db.Column(db.String(30))
+    theme = db.Column(db.String(10), nullable=False, default="dark", server_default="dark")
 
     def set_password(self, password):
         """Hash the password with bcrypt and store only the hash."""

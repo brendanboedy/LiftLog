@@ -20,7 +20,7 @@ def log_in(client, username="olivia", password="strongpass1"):
 
 FULL_PROFILE = {
     "goal_type": "Build muscle", "experience_level": "Intermediate",
-    "body_weight": "180.5", "age": "25", "gender": "Female",
+    "body_weight": "180.5", "age": "25", "gender": "Female", "theme": "dark",
 }
 
 
@@ -75,10 +75,39 @@ def test_profile_page_shows_saved_values(client):
     assert b'<option selected value="Build muscle">' in response.data
 
 
+def test_theme_preference_is_saved_and_applied_across_pages(client):
+    sign_up(client)
+
+    profile = client.get("/profile/")
+    assert b'<option selected value="dark">Dark</option>' in profile.data
+    assert b'data-theme="dark"' in client.get("/dashboard").data
+
+    save_profile(client, theme="light")
+
+    user = User.find_by_username("olivia")
+    assert user.theme == "light"
+    assert b'<option selected value="light">Light</option>' in client.get("/profile/").data
+    assert b'data-theme="light"' in client.get("/dashboard").data
+    assert b'data-theme="light"' in client.get("/").data
+    log_out(client)
+    assert b'data-theme="dark"' in client.get("/").data
+    log_in(client)
+    assert b'data-theme="light"' in client.get("/dashboard").data
+
+
+def test_invalid_theme_preference_is_rejected(client):
+    sign_up(client)
+
+    response = save_profile(client, theme="neon")
+
+    assert b"Not a valid choice." in response.data
+    assert User.find_by_username("olivia").theme == "dark"
+
+
 def test_fields_can_be_cleared(client):
     sign_up(client)
     save_profile(client)
-    save_profile(client, goal_type="", experience_level="", body_weight="", age="", gender="")
+    save_profile(client, goal_type="", experience_level="", body_weight="", age="", gender="", theme="light")
     user = User.find_by_username("olivia")
     assert (user.goal_type, user.experience_level, user.body_weight, user.age, user.gender) == \
         (None, None, None, None, None)
