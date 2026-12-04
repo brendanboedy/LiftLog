@@ -119,7 +119,7 @@ app/
   static/          CSS, JavaScript and images
 migrations/        database table changes (made by Flask-Migrate)
 tests/             automated tests (run with pytest)
-docs/              working copy of the RD, diagrams and blank course templates
+docs/              RD and IT documents, diagrams, demo video links and blank course templates
 run.py             starts the app
 ```
 Each new feature (login, exercises, workout templates, sessions...) gets its own folder in `app/`, like `app/main/`.

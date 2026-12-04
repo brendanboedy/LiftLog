@@ -1,7 +1,7 @@
 # LiftLog Documentation
 
 Working course documents for CEN4090L (Group 9). The app's code lives in the main `LiftLog` folder (see the
-main README). Submitted versions of each increment's documents are on Canvas, not in this repository.
+main README). The current RD and IT documents are kept here. Submitted copies are on Canvas.
 
 | Folder | What goes here |
 |---|---|
@@ -9,7 +9,8 @@ main README). Submitted versions of each increment's documents are on Canvas, no
 | `requirements-design/` | Software Requirements and Design (RD) document, updated each increment. |
 | `requirements-design/diagrams/` | Diagram images and their editable source files (`.drawio` files open free at https://app.diagrams.net). |
 | `implementation-testing/` | Implementation and Testing (IT) document, updated each increment. |
-| `progress-reports/` | A new progress report for each increment. |
+| `progress-reports/` | A new progress report for each increment. Submitted on Canvas. |
+| `recordings/` | The link to each increment's demo video. |
 
 ## File naming
 - RD and IT documents: `LiftLog_RD_vX.Y.docx`, `LiftLog_IT_vX.Y.docx`
