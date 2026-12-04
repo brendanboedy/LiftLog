@@ -58,6 +58,7 @@ on Mac/Linux use `python3 --version`).
 
    Open http://127.0.0.1:5000 . You should see "Welcome to LiftLog".
    http://127.0.0.1:5000/health should show `{"database": "ok", "status": "ok"}`. Press `Ctrl+C` to stop.
+   On a Mac, type `127.0.0.1` exactly as written, not `localhost`: macOS's AirPlay service uses port 5000 on `localhost` and answers "403 Forbidden". If you still get a 403, start the app on another port with `flask --app run run --port 5001` and open that port instead.
 7. **Run the tests:**
    ```
    pytest
