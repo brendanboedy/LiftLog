@@ -4,7 +4,7 @@
 
 {% block content %}
   <h1>Suggest a workout</h1>
-  <p class="muted">A language model running on this computer builds a workout from your profile. It costs nothing and only uses the exercises in the library.</p>
+  <p class="muted">A small language model on OpenRouter, a hosted AI service, builds a workout from your profile. It only uses the exercises in the library.</p>
 
   {% if rows %}
     <section class="card">
@@ -35,7 +35,7 @@
     {% if missing %}
       <p>To get a suggestion, set your {{ missing|join(" and ")|lower }} on your <a href="{{ url_for('profile.edit') }}">profile</a> first.</p>
     {% else %}
-      <p>Only these profile details are sent to the model. Your username, password and workout history never are.</p>
+      <p>Only these profile details are sent to OpenRouter and the model. Your username, password and workout history never are.</p>
       <dl class="details">
         {% for label, value in details %}
           <dt>{{ label }}</dt><dd>{{ value }}</dd>

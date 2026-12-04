@@ -65,21 +65,23 @@ on Mac/Linux use `python3 --version`).
    ```
    Success: every test passes.
 
-### AI workout suggestions (optional, free)
+### AI workout suggestions (optional)
 
-"Suggest a workout" (on the Routines page) uses a free language model that runs on your own computer with
-[Ollama](https://ollama.com). There is no API key and no cost. Without it the rest of LiftLog works as normal
-and the suggestion page says it couldn't make a suggestion.
+"Suggest a workout" (on the Routines page) asks a small, cheap language model on
+[OpenRouter](https://openrouter.ai) to build a workout from your profile. It needs an OpenRouter key. Without
+one the rest of LiftLog works as normal and the suggestion page says it couldn't make a suggestion.
 
-1. Install Ollama and start it (the Ollama app, or `ollama serve`).
-2. Download the model, once:
+1. Make an account at openrouter.ai and create an API key. A few dollars of credit is plenty: one suggestion
+   costs a fraction of a cent.
+2. Put the key in your `.env` file (never commit it, and never paste it into an issue or chat):
    ```
-   ollama pull llama3.2
+   OPENROUTER_API_KEY=your-key-here
    ```
-3. Open **Routines > Suggest a workout**. Your profile needs a goal and an experience level.
+3. Restart the app, then open **Routines > Suggest a workout**. Your profile needs a goal and an experience level.
 
-To use a different model or another computer running Ollama, set `AI_MODEL` or `AI_BASE_URL` in `.env`
-(see `.env.example`). The tests never call the model.
+Only the profile details listed on that page, plus the list of predefined exercises, are sent to OpenRouter.
+The default model is `meta-llama/llama-3.1-8b-instruct`; set `AI_MODEL` in `.env` to use another one.
+The tests never call the service.
 
 ### Database
 
@@ -111,7 +113,7 @@ app/
   exercises/       exercise library: browse, search, custom exercises, seed data
   workout_templates/  workout templates: create, add/reorder exercises, edit, delete
   workout_sessions/   workouts: start from a template, log sets, finish, history, suggested next set, rest timer
-  ai_suggestions/  "Suggest a workout": asks the local model for a workout and saves it as a routine
+  ai_suggestions/  "Suggest a workout": asks a small model on OpenRouter for a workout and saves it as a routine
   progress/        progress chart for each exercise (heaviest weight and volume) and personal records
   templates/       HTML pages (base.html is the shared layout)
   static/          CSS, JavaScript and images

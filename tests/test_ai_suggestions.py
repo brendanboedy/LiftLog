@@ -1,8 +1,8 @@
-"""Tests for AI workout suggestions (FR-33, FR-34, FR-35, NFR-3, NFR-6, NFR-14, NFR-17).
+"""Tests for AI workout suggestions (FR-33, FR-34, FR-35, NFR-3, NFR-5, NFR-6, NFR-14, NFR-17).
 
 The language model itself is never called: the routes, the prompt and the
 checking of the answer run for real, and only service.call_model is replaced.
-A small local web server stands in for Ollama to test call_model's own handling.
+A small local web server stands in for OpenRouter to test call_model's own handling.
 """
 import json
 import threading
@@ -307,17 +307,22 @@ def test_save_goes_to_the_logged_in_user_only(client, model):
     assert b"Suggested: Build muscle" not in client.get("/templates/").data
 
 
-# ---------- call_model against a stand-in for Ollama (NFR-14, NFR-17) ----------
+# ---------- call_model against a stand-in for OpenRouter (NFR-5, NFR-14, NFR-17) ----------
+
+FAKE_KEY = "sk-or-v1-test-key-not-real"
+
 
 @pytest.fixture
-def ollama(app):
-    """A local web server that answers like Ollama. Set ollama.reply, ollama.delay or ollama.status."""
+def openrouter(app):
+    """A local web server that answers like OpenRouter. Set .state["reply"], ["delay"] or ["status"]."""
     state = {"reply": None, "delay": 0, "status": 200, "requests": []}
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             length = int(self.headers["Content-Length"])
-            state["requests"].append((self.path, json.loads(self.rfile.read(length))))
+            raw = self.rfile.read(length)
+            state["requests"].append({"path": self.path, "auth": self.headers.get("Authorization"),
+                                      "raw": raw.decode(), "body": json.loads(raw)})
             time.sleep(state["delay"])
             body = json.dumps(state["reply"]).encode()
             self.send_response(state["status"])
@@ -330,49 +335,75 @@ def ollama(app):
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    app.config["AI_BASE_URL"] = f"http://127.0.0.1:{server.server_port}"
+    app.config["AI_BASE_URL"] = f"http://127.0.0.1:{server.server_port}/api/v1"
+    app.config["AI_API_KEY"] = FAKE_KEY
     app.config["AI_TIMEOUT"] = 1
-    yield type("Ollama", (), {"state": state})
+    yield type("OpenRouter", (), {"state": state})
     server.shutdown()
 
 
 def chat_reply(content):
-    return {"message": {"role": "assistant", "content": content}}
+    return {"choices": [{"message": {"role": "assistant", "content": content}}]}
 
 
-def test_call_model_sends_prompt_model_and_schema_without_any_key(app, ollama):
-    ollama.state["reply"] = chat_reply(json.dumps(good_answer()))
+def test_call_model_sends_prompt_model_schema_and_key_in_the_header(app, openrouter):
+    openrouter.state["reply"] = chat_reply(json.dumps(good_answer()))
     with app.app_context():
         assert service.call_model("hello") == good_answer()
-    path, body = ollama.state["requests"][0]
-    assert path == "/api/chat"
-    assert body["model"] == app.config["AI_MODEL"] and body["stream"] is False
-    assert body["messages"][0]["content"] == "hello"
-    assert body["format"] == service.RESPONSE_SCHEMA
+    request = openrouter.state["requests"][0]
+    assert request["path"] == "/api/v1/chat/completions"
+    assert request["auth"] == "Bearer " + FAKE_KEY
+    body = request["body"]
+    assert body["model"] == app.config["AI_MODEL"]
+    assert body["messages"] == [{"role": "user", "content": "hello"}]
+    assert body["response_format"]["type"] == "json_schema"
+    assert body["response_format"]["json_schema"]["schema"] == service.RESPONSE_SCHEMA
+    assert body["response_format"]["json_schema"]["strict"] is True
+
+
+def test_key_is_never_put_in_the_request_body(app, openrouter, client):
+    openrouter.state["reply"] = chat_reply(json.dumps(good_answer()))
+    sign_up(client)
+    set_profile(client)
+    client.post("/suggest/")
+    assert openrouter.state["requests"], "the model was not called"
+    assert all(FAKE_KEY not in r["raw"] for r in openrouter.state["requests"])
+
+
+def test_key_never_appears_on_the_suggestion_pages(app, openrouter, client):
+    openrouter.state["reply"] = chat_reply(json.dumps(good_answer()))
+    sign_up(client)
+    set_profile(client)
+    for response in (client.get("/suggest/"), client.post("/suggest/")):
+        assert FAKE_KEY not in response.data.decode()
 
 
 @pytest.mark.parametrize("reply", [
     chat_reply("this is not json"),
-    {"no": "message"},
     chat_reply(None),
+    {"choices": []},
+    {"no": "choices"},
+    {"choices": [{"no": "message"}]},
     "just a string",
 ])
-def test_call_model_unusable_replies_raise(app, ollama, reply):
-    ollama.state["reply"] = reply
+def test_call_model_unusable_replies_raise(app, openrouter, reply):
+    openrouter.state["reply"] = reply
     with app.app_context(), pytest.raises(SuggestionError):
         service.call_model("hello")
 
 
-def test_call_model_server_error_raises(app, ollama):
-    ollama.state["status"] = 500
-    ollama.state["reply"] = {"error": "boom"}
-    with app.app_context(), pytest.raises(SuggestionError):
+@pytest.mark.parametrize("status", [401, 402, 429, 500])
+def test_call_model_http_errors_raise_without_leaking_the_key(app, openrouter, status):
+    openrouter.state["status"] = status
+    openrouter.state["reply"] = {"error": {"message": "nope"}}
+    with app.app_context(), pytest.raises(SuggestionError) as caught:
         service.call_model("hello")
+    assert FAKE_KEY not in str(caught.value)
 
 
-def test_call_model_gives_up_after_the_timeout(app, ollama):
-    ollama.state["delay"] = 2
-    ollama.state["reply"] = chat_reply(json.dumps(good_answer()))
+def test_call_model_gives_up_after_the_timeout(app, openrouter):
+    openrouter.state["delay"] = 2
+    openrouter.state["reply"] = chat_reply(json.dumps(good_answer()))
     app.config["AI_TIMEOUT"] = 0.3
     started = time.monotonic()
     with app.app_context(), pytest.raises(SuggestionError):
@@ -381,12 +412,38 @@ def test_call_model_gives_up_after_the_timeout(app, ollama):
 
 
 def test_call_model_nothing_listening_raises(app):
-    app.config["AI_BASE_URL"] = "http://127.0.0.1:1"
+    app.config["AI_BASE_URL"] = "http://127.0.0.1:1/api/v1"
+    app.config["AI_API_KEY"] = FAKE_KEY
     with app.app_context(), pytest.raises(SuggestionError):
         service.call_model("hello")
 
 
-def test_default_settings_use_a_local_model_with_no_key(app):
-    assert app.config["AI_BASE_URL"].startswith("http://localhost")
-    assert app.config["AI_TIMEOUT"] == 30
-    assert not any("KEY" in name for name in app.config if name.startswith("AI_"))
+def test_no_key_means_no_request_and_the_failure_message(app, openrouter, client):
+    app.config["AI_API_KEY"] = None
+    openrouter.state["reply"] = chat_reply(json.dumps(good_answer()))
+    with app.app_context(), pytest.raises(SuggestionError):
+        service.call_model("hello")
+    sign_up(client)
+    set_profile(client)
+    html = client.post("/suggest/").data.decode()
+    assert "generate a suggestion" in html
+    assert openrouter.state["requests"] == []
+
+
+def test_default_settings_use_a_small_cheap_model_and_no_key_in_tests(app):
+    from app.config import Config
+    assert Config.AI_BASE_URL == "https://openrouter.ai/api/v1"
+    assert Config.AI_MODEL == "meta-llama/llama-3.1-8b-instruct"
+    assert Config.AI_TIMEOUT == 30
+    # The test settings never carry a key and never point at the real service.
+    assert app.config["AI_API_KEY"] is None
+    assert "openrouter.ai" not in app.config["AI_BASE_URL"]
+
+
+def test_the_key_is_not_in_the_repository_files():
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parent.parent
+    looks_like_a_key = re.compile(r"sk-or-v1-[0-9a-f]{32,}")
+    for path in list(root.glob("app/**/*.py")) + list(root.glob("tests/*.py")) + [root / "README.md", root / ".env.example"]:
+        assert not looks_like_a_key.search(path.read_text(encoding="utf-8")), f"a real-looking key is in {path.name}"

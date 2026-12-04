@@ -1,9 +1,11 @@
 """Builds the request for the language model and checks what comes back (FR-33, FR-35, NFR-6, NFR-14).
 
-The model is a free one running on the same machine (Ollama), so there is no
-API key and no cost (NFR-17). Only the profile details listed in
-PROFILE_FIELDS are sent, plus the list of predefined exercises. The username,
-password and workout history are never sent (NFR-6).
+The model is a small, cheap one served by OpenRouter (see AI_MODEL in config.py).
+The API key is read from the environment and is only ever sent in the request
+header: it is never put in the prompt, the pages, the logs or the repository.
+Only the profile details listed in PROFILE_FIELDS are sent, plus the list of
+predefined exercises. The username, password and workout history are never
+sent (NFR-6).
 
 Nothing the model says is trusted: every exercise must be one from the
 library, and every number must be inside the same limits the forms use.
@@ -31,7 +33,7 @@ REQUIRED_FIELDS = ("goal_type", "experience_level")
 MIN_EXERCISES = 3
 MAX_EXERCISES = 8
 
-# The shape the model must answer in. Ollama enforces it while generating.
+# The shape the model must answer in (sent as a JSON schema).
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -46,10 +48,12 @@ RESPONSE_SCHEMA = {
                     "rep_max": {"type": "integer"},
                 },
                 "required": ["exercise_id", "target_sets", "rep_min", "rep_max"],
+                "additionalProperties": False,
             },
         },
     },
     "required": ["exercises"],
+    "additionalProperties": False,
 }
 
 
@@ -101,28 +105,36 @@ def build_prompt(user, exercises):
 
 
 def call_model(prompt):
-    """Send the prompt to the local model and return its answer as a dict. Raises SuggestionError on any problem."""
+    """Send the prompt to the model and return its answer as a dict. Raises SuggestionError on any problem."""
     config = current_app.config
+    if not config.get("AI_API_KEY"):
+        raise SuggestionError("no API key is set")
     body = json.dumps({
         "model": config["AI_MODEL"],
         "messages": [{"role": "user", "content": prompt}],
-        "stream": False,
-        "format": RESPONSE_SCHEMA,
-        "options": {"temperature": 0.3},
+        "temperature": 0.3,
+        "max_tokens": 1000,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "workout", "strict": True, "schema": RESPONSE_SCHEMA},
+        },
     }).encode("utf-8")
     request = urllib.request.Request(
-        config["AI_BASE_URL"].rstrip("/") + "/api/chat",
-        data=body, headers={"Content-Type": "application/json"}, method="POST",
+        config["AI_BASE_URL"].rstrip("/") + "/chat/completions",
+        data=body, method="POST",
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + config["AI_API_KEY"],
+                 "X-Title": "LiftLog"},
     )
     try:
         # The timeout is how long we wait for the model to answer (NFR-14).
         with urllib.request.urlopen(request, timeout=config["AI_TIMEOUT"]) as response:
             reply = json.load(response)
-        return json.loads(reply["message"]["content"])
+        return json.loads(reply["choices"][0]["message"]["content"])
     except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as error:
-        raise SuggestionError(f"model unreachable: {error}") from error
-    except (ValueError, KeyError, TypeError) as error:
-        raise SuggestionError(f"unusable answer: {error}") from error
+        # Only the error type goes in the message, so nothing from the request can leak.
+        raise SuggestionError(f"model unreachable: {type(error).__name__}") from error
+    except (ValueError, KeyError, IndexError, TypeError) as error:
+        raise SuggestionError(f"unusable answer: {type(error).__name__}") from error
 
 
 def clean_plan(answer, exercises):
