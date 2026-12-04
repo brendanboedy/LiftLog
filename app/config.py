@@ -19,11 +19,13 @@ class Config:
     # Turn off a Flask-SQLAlchemy feature we don't use (saves memory).
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # The free language model behind "Suggest a workout" (FR-33). It runs on the
-    # same computer with Ollama, so no API key is needed. AI_TIMEOUT is how many
-    # seconds we wait for an answer before giving up (NFR-14).
-    AI_BASE_URL = os.environ.get("AI_BASE_URL") or "http://localhost:11434"
-    AI_MODEL = os.environ.get("AI_MODEL") or "llama3.2"
+    # The small, cheap language model behind "Suggest a workout" (FR-33), served by
+    # OpenRouter. The key comes from the environment (.env), never from the code.
+    # Without a key the page just says it couldn't make a suggestion.
+    # AI_TIMEOUT is how many seconds we wait for an answer before giving up (NFR-14).
+    AI_BASE_URL = os.environ.get("AI_BASE_URL") or "https://openrouter.ai/api/v1"
+    AI_MODEL = os.environ.get("AI_MODEL") or "meta-llama/llama-3.1-8b-instruct"
+    AI_API_KEY = os.environ.get("OPENROUTER_API_KEY") or None
     AI_TIMEOUT = 30
 
 
@@ -35,3 +37,6 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     # Tests submit forms directly, so skip the CSRF token check there.
     WTF_CSRF_ENABLED = False
+    # Tests must never reach the real AI service or use a real key.
+    AI_API_KEY = None
+    AI_BASE_URL = "http://127.0.0.1:9"
