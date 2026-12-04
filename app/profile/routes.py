@@ -19,6 +19,8 @@ def edit():
         current_user.body_weight = form.body_weight.data
         current_user.age = form.age.data
         current_user.gender = form.gender.data or None
+        if form.theme.data:
+            current_user.theme = form.theme.data
         db.session.commit()
         flash("Profile saved.", "success")
         return redirect(url_for("profile.edit"))

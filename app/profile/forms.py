@@ -36,6 +36,9 @@ class ProfileForm(FlaskForm):
         ],
     )
     gender = SelectField("Gender", choices=optional_choices(GENDERS), validators=[Optional()])
+    theme = SelectField(
+        "Appearance", choices=[("dark", "Dark"), ("light", "Light")], validators=[Optional()],
+    )
     submit = SubmitField("Save profile")
 
 

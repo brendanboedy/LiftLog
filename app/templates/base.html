@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'dark' }}">
 <head>
   <meta charset="utf-8">
   <!-- Makes the page fit phone screens (NFR: usable on a 375px-wide phone) -->
